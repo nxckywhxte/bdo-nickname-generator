@@ -1,0 +1,14 @@
+package org.nxckywhxte.bdo.nickname.generator.domain.model;
+
+public enum ValidationIssue {
+  TOO_SHORT,
+  TOO_LONG,
+  CONTAINS_SPACE,
+  CONTAINS_SPECIAL_CHARACTER,
+  STARTS_WITH_DIGIT,
+  ONLY_DIGITS,
+  THREE_OR_MORE_REPEATED_CHARACTERS,
+  MIXED_CYRILLIC_AND_LATIN,
+  FIRST_LETTER_NOT_CAPITAL,
+  BLACKLISTED_WORD
+}
