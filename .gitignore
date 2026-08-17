@@ -40,6 +40,6 @@ bin/
 .DS_Store
 
 ### Logs and runtime data ###
-logs/
-data/
+./logs/
+./data/
 *.log
