@@ -1,10 +1,6 @@
 package org.nxckywhxte.bdo.nickname.generator.repository;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import org.nxckywhxte.bdo.nickname.generator.data.DatabaseConnectionFactory;
@@ -41,19 +37,8 @@ public final class SyllableRepository {
 
       statement.setString(1, syllable.language().name());
       statement.setString(2, syllable.entityType().name());
-
-      if (syllable.classId() == null) {
-        statement.setNull(3, Types.INTEGER);
-      } else {
-        statement.setLong(3, syllable.classId());
-      }
-
-      if (syllable.gender() == null) {
-        statement.setNull(4, Types.VARCHAR);
-      } else {
-        statement.setString(4, syllable.gender().name());
-      }
-
+      setNullableLong(statement, 3, syllable.classId());
+      setNullableEnum(statement, 4, syllable.gender());
       statement.setString(5, syllable.partType().name());
       statement.setString(6, syllable.text());
       statement.setInt(7, syllable.weight());
@@ -87,19 +72,8 @@ public final class SyllableRepository {
 
       statement.setString(1, language.name());
       statement.setString(2, entityType.name());
-
-      if (classId == null) {
-        statement.setNull(3, Types.INTEGER);
-      } else {
-        statement.setLong(3, classId);
-      }
-
-      if (gender == null) {
-        statement.setNull(4, Types.VARCHAR);
-      } else {
-        statement.setString(4, gender.name());
-      }
-
+      setNullableLong(statement, 3, classId);
+      setNullableEnum(statement, 4, gender);
       statement.setString(5, partType.name());
 
       try (ResultSet resultSet = statement.executeQuery()) {
@@ -112,19 +86,41 @@ public final class SyllableRepository {
     return result;
   }
 
+  private void setNullableLong(PreparedStatement statement, int index, Long value)
+      throws SQLException {
+    if (value == null) {
+      statement.setNull(index, Types.INTEGER);
+    } else {
+      statement.setLong(index, value);
+    }
+  }
+
+  private void setNullableEnum(PreparedStatement statement, int index, Enum<?> value)
+      throws SQLException {
+    if (value == null) {
+      statement.setNull(index, Types.VARCHAR);
+    } else {
+      statement.setString(index, value.name());
+    }
+  }
+
+  private Long getNullableLong(ResultSet resultSet, String column) throws SQLException {
+    long value = resultSet.getLong(column);
+    return resultSet.wasNull() ? null : value;
+  }
+
+  private Gender getNullableGender(ResultSet resultSet, String column) throws SQLException {
+    String value = resultSet.getString(column);
+    return value == null ? null : Gender.valueOf(value);
+  }
+
   private Syllable mapRow(ResultSet resultSet) throws SQLException {
-    long classIdValue = resultSet.getLong("class_id");
-    Long classId = resultSet.wasNull() ? null : classIdValue;
-
-    String genderValue = resultSet.getString("gender");
-    Gender gender = genderValue == null ? null : Gender.valueOf(genderValue);
-
     return new Syllable(
         resultSet.getLong("id"),
         GenerationLanguage.valueOf(resultSet.getString("language")),
         EntityType.valueOf(resultSet.getString("entity_type")),
-        classId,
-        gender,
+        getNullableLong(resultSet, "class_id"),
+        getNullableGender(resultSet, "gender"),
         PartType.valueOf(resultSet.getString("part_type")),
         resultSet.getString("text"),
         resultSet.getInt("weight"));

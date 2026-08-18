@@ -1,5 +1,6 @@
 package org.nxckywhxte.bdo.nickname.generator.service.generation;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,10 +17,9 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
   private final SyllableRepository syllableRepository;
   private final Random random;
 
-  public SyllableBasedGenerator(SyllableRepository syllableRepository) {
-    this(syllableRepository, System.nanoTime());
-  }
-
+  @SuppressFBWarnings(
+      value = "EI_EXPOSE_REP2",
+      justification = "SyllableRepository is injected via constructor and is effectively immutable")
   public SyllableBasedGenerator(SyllableRepository syllableRepository, long seed) {
     this.syllableRepository = syllableRepository;
     this.random = new Random(seed);
