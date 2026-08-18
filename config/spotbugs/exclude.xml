@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
     <!--
-        Здесь можно добавить осознанные исключения SpotBugs,
-        если они действительно необходимы.
+        SyllableBasedGenerator принимает SyllableRepository через конструктор.
+        Это стандартный паттерн dependency injection.
+        SyllableRepository фактически неизменяем: все поля final, сеттеров нет.
+        SpotBugs не может это определить автоматически, поэтому подавляем EI_EXPOSE_REP2.
     -->
+    <Match>
+        <Class name="org.nxckywhxte.bdo.nickname.generator.service.generation.SyllableBasedGenerator"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
+        DatabaseSeeder принимает три репозитория через конструктор.
+        Это стандартный паттерн dependency injection.
+        Репозитории фактически неизменяемы: все поля final, классы final, сеттеров нет.
+        SpotBugs не может это определить автоматически, поэтому подавляем EI_EXPOSE_REP2.
+    -->
+    <Match>
+        <Class name="org.nxckywhxte.bdo.nickname.generator.service.DatabaseSeeder"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
 </FindBugsFilter>

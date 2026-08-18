@@ -5,24 +5,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.nxckywhxte.bdo.nickname.generator.TestSchemaHelper;
 import org.nxckywhxte.bdo.nickname.generator.data.DatabaseConnectionFactory;
-import org.nxckywhxte.bdo.nickname.generator.data.DatabaseInitializer;
 import org.nxckywhxte.bdo.nickname.generator.domain.model.Setting;
 
 final class SettingsRepositoryTest {
 
-  @Test
-  void saveAndFindByKey(@TempDir Path tempDir) throws SQLException {
+  private SettingsRepository repository;
+
+  @BeforeEach
+  void setUp(@TempDir Path tempDir) throws SQLException {
     DatabaseConnectionFactory connectionFactory =
         new DatabaseConnectionFactory(tempDir.resolve("test.db"));
 
-    DatabaseInitializer initializer = new DatabaseInitializer(connectionFactory);
-    initializer.initialize();
+    TestSchemaHelper.createSchema(connectionFactory);
 
-    SettingsRepository repository = new SettingsRepository(connectionFactory);
+    repository = new SettingsRepository(connectionFactory);
+  }
 
+  @Test
+  void saveAndFindByKey() throws SQLException {
     repository.save(new Setting("ui.language", "ru"));
 
     Optional<Setting> setting = repository.findByKey("ui.language");
@@ -32,15 +37,7 @@ final class SettingsRepositoryTest {
   }
 
   @Test
-  void saveUpdatesExistingValue(@TempDir Path tempDir) throws SQLException {
-    DatabaseConnectionFactory connectionFactory =
-        new DatabaseConnectionFactory(tempDir.resolve("test.db"));
-
-    DatabaseInitializer initializer = new DatabaseInitializer(connectionFactory);
-    initializer.initialize();
-
-    SettingsRepository repository = new SettingsRepository(connectionFactory);
-
+  void saveUpdatesExistingValue() throws SQLException {
     repository.save(new Setting("ui.theme", "dark"));
     repository.save(new Setting("ui.theme", "light"));
 

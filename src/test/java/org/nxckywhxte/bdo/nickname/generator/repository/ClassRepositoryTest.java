@@ -1,28 +1,35 @@
 package org.nxckywhxte.bdo.nickname.generator.repository;
 
-import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.nxckywhxte.bdo.nickname.generator.TestSchemaHelper;
 import org.nxckywhxte.bdo.nickname.generator.data.DatabaseConnectionFactory;
-import org.nxckywhxte.bdo.nickname.generator.data.DatabaseInitializer;
 import org.nxckywhxte.bdo.nickname.generator.domain.model.CharacterClass;
+import org.nxckywhxte.bdo.nickname.generator.domain.model.Gender;
 
 final class ClassRepositoryTest {
-  @Test
-  void saveAndFindAllActive(@TempDir Path tempDir) throws SQLException {
+
+  private ClassRepository repository;
+
+  @BeforeEach
+  void setUp(@TempDir Path tempDir) throws SQLException {
     DatabaseConnectionFactory connectionFactory =
         new DatabaseConnectionFactory(tempDir.resolve("test.db"));
 
-    DatabaseInitializer initializer = new DatabaseInitializer(connectionFactory);
-    initializer.initialize();
+    TestSchemaHelper.createSchema(connectionFactory);
 
-    ClassRepository repository = new ClassRepository(connectionFactory);
+    repository = new ClassRepository(connectionFactory);
+  }
 
-    repository.save(new CharacterClass(0, "warrior", "Воин", "Warrior", true));
+  @Test
+  void saveAndFindAllActive() throws SQLException {
+    repository.save(new CharacterClass(0, "warrior", "Воин", "Warrior", Gender.MALE, true));
 
     List<CharacterClass> classes = repository.findAllActive();
 
@@ -34,6 +41,7 @@ final class ClassRepositoryTest {
     assertThat(savedClass.code()).isEqualTo("warrior");
     assertThat(savedClass.nameRu()).isEqualTo("Воин");
     assertThat(savedClass.nameEn()).isEqualTo("Warrior");
+    assertThat(savedClass.gender()).isEqualTo(Gender.MALE);
     assertThat(savedClass.active()).isTrue();
   }
 }
