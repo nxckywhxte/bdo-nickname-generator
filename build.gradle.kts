@@ -28,7 +28,7 @@ dependencies {
     implementation(libs.slf4j.api)
     runtimeOnly(libs.logback.classic)
 
-    compileOnly(libs.spotbugs.annotations)
+    implementation(libs.spotbugs.annotations)
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
@@ -39,7 +39,7 @@ dependencies {
 
 application {
     mainClass.set("org.nxckywhxte.bdo.nickname.generator.App")
-    applicationDefaultJvmArgs = listOf("-Dfile.encoding=UTF-8")
+    applicationDefaultJvmArgs = listOf("-Dfile.encoding=UTF-8","--enable-native-access=ALL-UNNAMED")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -57,6 +57,7 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("file.encoding", "UTF-8")
+    jvmArgs("-Dfile.encoding=UTF-8", "--enable-native-access=ALL-UNNAMED")
 
     testLogging {
         events("passed", "skipped", "failed")
