@@ -59,7 +59,7 @@ final class NameGenerationServiceTest {
     GenerationResult result = service.generate(request);
 
     assertThat(result.success()).isTrue();
-    assertThat(result.nickname().get()).isEqualTo("MoonWolf");
+    assertThat(result.nickname()).contains("MoonWolf");
   }
 
   @Test
@@ -88,6 +88,6 @@ final class NameGenerationServiceTest {
     GenerationResult result = service.generate(request);
 
     assertThat(result.success()).isTrue();
-    assertThat(result.nickname().get()).isEqualTo("MoonWolf");
+    assertThat(result.nickname()).contains("MoonWolf");
   }
 }
