@@ -18,7 +18,6 @@ final class NameGenerationServiceTest {
 
   private NameGenerationService service;
   private NicknameGenerationStrategy strategy;
-  private NameValidationService validationService;
 
   @BeforeEach
   void setUp() throws SQLException {
@@ -29,7 +28,7 @@ final class NameGenerationServiceTest {
             org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any()))
         .thenReturn(false);
 
-    validationService = new NameValidationService(blacklistService);
+    NameValidationService validationService = new NameValidationService(blacklistService);
 
     service = new NameGenerationService(strategy, validationService);
   }

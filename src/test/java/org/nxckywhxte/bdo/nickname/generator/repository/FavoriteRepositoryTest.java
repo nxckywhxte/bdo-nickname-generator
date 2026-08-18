@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.nxckywhxte.bdo.nickname.generator.data.DatabaseConnectionFactory;
@@ -18,17 +17,18 @@ import org.nxckywhxte.bdo.nickname.generator.domain.model.GenerationLanguage;
 
 final class FavoriteRepositoryTest {
 
-    @Test
-    void saveFindAndDelete(@TempDir Path tempDir) throws SQLException {
-        DatabaseConnectionFactory connectionFactory =
-            new DatabaseConnectionFactory(tempDir.resolve("test.db"));
+  @Test
+  void saveFindAndDelete(@TempDir Path tempDir) throws SQLException {
+    DatabaseConnectionFactory connectionFactory =
+        new DatabaseConnectionFactory(tempDir.resolve("test.db"));
 
-        DatabaseInitializer initializer = new DatabaseInitializer(connectionFactory);
-        initializer.initialize();
+    DatabaseInitializer initializer = new DatabaseInitializer(connectionFactory);
+    initializer.initialize();
 
-        FavoriteRepository repository = new FavoriteRepository(connectionFactory);
+    FavoriteRepository repository = new FavoriteRepository(connectionFactory);
 
-        FavoriteNickname favorite = new FavoriteNickname(
+    FavoriteNickname favorite =
+        new FavoriteNickname(
             0,
             "MoonWolf",
             EntityType.CHARACTER,
@@ -36,22 +36,21 @@ final class FavoriteRepositoryTest {
             null,
             null,
             Instant.now().truncatedTo(ChronoUnit.SECONDS),
-            null
-        );
+            null);
 
-        repository.save(favorite);
+    repository.save(favorite);
 
-        List<FavoriteNickname> favorites = repository.findAll();
+    List<FavoriteNickname> favorites = repository.findAll();
 
-        assertThat(favorites).hasSize(1);
+    assertThat(favorites).hasSize(1);
 
-        FavoriteNickname saved = favorites.getFirst();
+    FavoriteNickname saved = favorites.getFirst();
 
-        assertThat(saved.id()).isGreaterThan(0);
-        assertThat(saved.name()).isEqualTo("MoonWolf");
+    assertThat(saved.id()).isGreaterThan(0);
+    assertThat(saved.name()).isEqualTo("MoonWolf");
 
-        repository.deleteById(saved.id());
+    repository.deleteById(saved.id());
 
-        assertThat(repository.findAll()).isEmpty();
-    }
+    assertThat(repository.findAll()).isEmpty();
+  }
 }

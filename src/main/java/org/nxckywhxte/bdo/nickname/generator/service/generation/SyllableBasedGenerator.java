@@ -40,41 +40,20 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
   }
 
   private String buildNickname(GenerationRequest request) throws SQLException {
-    List<Syllable> prefixes =
-        syllableRepository.findForGeneration(
-            request.language(),
-            request.entityType(),
-            request.classId(),
-            request.gender(),
-            PartType.PREFIX);
-
-    List<Syllable> middles =
-        syllableRepository.findForGeneration(
-            request.language(),
-            request.entityType(),
-            request.classId(),
-            request.gender(),
-            PartType.MIDDLE);
-
-    List<Syllable> suffixes =
-        syllableRepository.findForGeneration(
-            request.language(),
-            request.entityType(),
-            request.classId(),
-            request.gender(),
-            PartType.SUFFIX);
-
-    List<Syllable> syllables =
-        syllableRepository.findForGeneration(
-            request.language(),
-            request.entityType(),
-            request.classId(),
-            request.gender(),
-            PartType.SYLLABLE);
+    List<Syllable> prefixes = findSyllables(request, PartType.PREFIX);
+    List<Syllable> middles = findSyllables(request, PartType.MIDDLE);
+    List<Syllable> suffixes = findSyllables(request, PartType.SUFFIX);
+    List<Syllable> syllables = findSyllables(request, PartType.SYLLABLE);
 
     String nickname =
         chooseAssembly(prefixes, middles, suffixes, syllables, request.targetLength());
     return capitalizeFirst(nickname);
+  }
+
+  private List<Syllable> findSyllables(GenerationRequest request, PartType partType)
+      throws SQLException {
+    return syllableRepository.findForGeneration(
+        request.language(), request.entityType(), request.classId(), request.gender(), partType);
   }
 
   private String chooseAssembly(
@@ -112,20 +91,9 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
       List<Syllable> prefixes, List<Syllable> middles, List<Syllable> suffixes, int targetLength) {
     StringBuilder result = new StringBuilder();
 
-    Syllable prefix = pickWeighted(prefixes);
-    if (prefix != null) {
-      result.append(prefix.text());
-    }
-
-    Syllable middle = pickWeighted(middles);
-    if (middle != null && result.length() + middle.text().length() <= targetLength) {
-      result.append(middle.text());
-    }
-
-    Syllable suffix = pickWeighted(suffixes);
-    if (suffix != null && result.length() + suffix.text().length() <= targetLength) {
-      result.append(suffix.text());
-    }
+    appendIfFits(result, pickWeighted(prefixes), targetLength);
+    appendIfFits(result, pickWeighted(middles), targetLength);
+    appendIfFits(result, pickWeighted(suffixes), targetLength);
 
     return result.toString();
   }
@@ -134,15 +102,8 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
       List<Syllable> prefixes, List<Syllable> suffixes, int targetLength) {
     StringBuilder result = new StringBuilder();
 
-    Syllable prefix = pickWeighted(prefixes);
-    if (prefix != null) {
-      result.append(prefix.text());
-    }
-
-    Syllable suffix = pickWeighted(suffixes);
-    if (suffix != null && result.length() + suffix.text().length() <= targetLength) {
-      result.append(suffix.text());
-    }
+    appendIfFits(result, pickWeighted(prefixes), targetLength);
+    appendIfFits(result, pickWeighted(suffixes), targetLength);
 
     return result.toString();
   }
@@ -151,18 +112,7 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
     StringBuilder result = new StringBuilder();
     int syllableCount = 2 + random.nextInt(3);
 
-    for (int i = 0; i < syllableCount; i++) {
-      Syllable syllable = pickWeighted(syllables);
-      if (syllable == null) {
-        break;
-      }
-
-      if (result.length() + syllable.text().length() > targetLength) {
-        break;
-      }
-
-      result.append(syllable.text());
-    }
+    appendParts(result, syllables, syllableCount, targetLength);
 
     return result.toString();
   }
@@ -182,20 +132,33 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
     StringBuilder result = new StringBuilder();
     int parts = 2 + random.nextInt(2);
 
-    for (int i = 0; i < parts; i++) {
-      Syllable part = pickWeighted(all);
-      if (part == null) {
-        break;
-      }
-
-      if (result.length() + part.text().length() > targetLength) {
-        break;
-      }
-
-      result.append(part.text());
-    }
+    appendParts(result, all, parts, targetLength);
 
     return result.toString();
+  }
+
+  private void appendParts(
+      StringBuilder result, List<Syllable> parts, int count, int targetLength) {
+    for (int i = 0; i < count; i++) {
+      Syllable part = pickWeighted(parts);
+
+      if (!appendIfFits(result, part, targetLength)) {
+        break;
+      }
+    }
+  }
+
+  private boolean appendIfFits(StringBuilder result, Syllable syllable, int targetLength) {
+    if (syllable == null) {
+      return false;
+    }
+
+    if (result.length() + syllable.text().length() > targetLength) {
+      return false;
+    }
+
+    result.append(syllable.text());
+    return true;
   }
 
   private Syllable pickWeighted(List<Syllable> syllables) {
@@ -222,7 +185,7 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
       }
     }
 
-    return syllables.get(syllables.size() - 1);
+    return syllables.getLast();
   }
 
   private String capitalizeFirst(String nickname) {
