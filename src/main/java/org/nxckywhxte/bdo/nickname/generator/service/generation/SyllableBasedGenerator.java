@@ -25,6 +25,10 @@ public final class SyllableBasedGenerator implements NicknameGenerationStrategy 
     this.random = new Random(seed);
   }
 
+  public SyllableBasedGenerator(SyllableRepository syllableRepository) {
+    this(syllableRepository, System.nanoTime());
+  }
+
   @Override
   public String getName() {
     return "syllable-based";
